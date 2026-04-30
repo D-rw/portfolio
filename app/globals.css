@@ -1,26 +1,161 @@
 @import "tailwindcss";
 
+/* ─── Color tokens ──────────────────────────────────────────────── */
+/*
+ * Palette: copper-amber accent on warm off-white (light) / deep slate (dark).
+ * All neutrals tinted toward hue 75 (amber) for subconscious cohesion.
+ * Colors expressed in OKLCH for perceptually uniform steps.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces */
+  --bg:            oklch(97%    0.008  75);
+  --bg-subtle:     oklch(93%    0.012  75);
+  --surface:       oklch(99.5%  0.004  75);
+  --nav-bg:        oklch(97%    0.008  75 / 0.88);
+
+  /* Text */
+  --fg:            oklch(18%    0.012  75);
+  --muted:         oklch(44%    0.01   75);
+
+  /* Accent — copper-amber */
+  --accent:        oklch(58%    0.12   55);
+  --accent-subtle: oklch(58%    0.12   55 / 0.10);
+  --accent-hover:  oklch(52%    0.13   55);
+
+  /* Structure */
+  --border:        oklch(87%    0.01   75);
+  --border-strong: oklch(78%    0.014  75);
 }
+
+[data-theme="dark"] {
+  /* Surfaces */
+  --bg:            oklch(13%    0.015  250);
+  --bg-subtle:     oklch(18%    0.018  250);
+  --surface:       oklch(18%    0.018  250);
+  --nav-bg:        oklch(13%    0.015  250 / 0.92);
+
+  /* Text */
+  --fg:            oklch(90%    0.01   75);
+  --muted:         oklch(62%    0.008  75);
+
+  /* Accent — copper-amber, slightly brighter in dark */
+  --accent:        oklch(65%    0.13   55);
+  --accent-subtle: oklch(65%    0.13   55 / 0.12);
+  --accent-hover:  oklch(70%    0.13   55);
+
+  /* Structure */
+  --border:        oklch(25%    0.012  75);
+  --border-strong: oklch(32%    0.014  75);
+}
+
+/* ─── Spacing scale — 4pt base ──────────────────────────────────── */
+/*
+ * Semantic names used in JS/inline styles where Tailwind can't reach.
+ * Prefer Tailwind gap-* / p-* / m-* utilities for standard values.
+ */
+
+:root {
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+}
+
+/* ─── Motion tokens ─────────────────────────────────────────────── */
+/*
+ * Single source of truth for easing and duration.
+ * Mirrored in lib/motion.ts for use in Motion variants.
+ */
+
+:root {
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);   /* expo-out — primary entry */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);    /* standard — state changes */
+
+  --dur-fast:  150ms;
+  --dur-base:  220ms;
+  --dur-slow:  600ms;
+  --dur-hero:  750ms;
+}
+
+/* ─── Radius tokens ─────────────────────────────────────────────── */
+
+:root {
+  --radius-sm:   2px;
+  --radius-md:   4px;
+  --radius-full: 9999px;
+}
+
+/* ─── Tailwind token mapping ────────────────────────────────────── */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Colors */
+  --color-bg:            var(--bg);
+  --color-bg-subtle:     var(--bg-subtle);
+  --color-fg:            var(--fg);
+  --color-muted:         var(--muted);
+  --color-accent:        var(--accent);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-hover:  var(--accent-hover);
+  --color-border:        var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-surface:       var(--surface);
+
+  /* Typography */
+  --font-display: var(--font-barlow-condensed);
+  --font-body:    var(--font-hanken-grotesk);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── Base ──────────────────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html[data-scroll-behavior="smooth"] {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-hanken-grotesk), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--bg);
+}
+
+/* ─── Focus ─────────────────────────────────────────────────────── */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ─── Reduced motion ────────────────────────────────────────────── */
+/*
+ * Belt-and-suspenders: Motion's useReducedMotion hook handles JS animations,
+ * this handles any CSS transitions/animations not driven by Motion.
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
